@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { listMedicines } from "@/lib/tracker"
 
-export const metadata = { title: "Medicines" }
+export const metadata = { title: "Add medicine" }
 
 export default async function MedicinesPage() {
   if (!isSupabaseConfigured()) return null

@@ -3,13 +3,14 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { EmptyState, NativeSelect, PageHeader } from "@/components/clinic/fields"
+import { Price } from "@/components/clinic/price"
 import { PaginationBar } from "@/components/clinic/pagination-bar"
 import { DeleteItemButton, ItemDialog, StockDialog } from "@/components/inventory/inventory-dialogs"
 import { getCurrentUser } from "@/lib/auth"
 import { inventoryPath, inventoryTitle, suggestedCategories } from "@/lib/catalog"
 import { clinicClock } from "@/lib/clock"
 import { listInventory } from "@/lib/data"
-import { expiryState, formatDay, money } from "@/lib/format"
+import { expiryState, formatDay } from "@/lib/format"
 import { queryString, readQuery } from "@/lib/query"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import type { ItemKind } from "@/lib/types"
@@ -105,7 +106,9 @@ export async function InventoryScreen({
                       </div>
                       <p className="text-xs text-muted-foreground">Min {item.min_stock}</p>
                     </TableCell>
-                    <TableCell className="text-right">{money(item.selling_price)}</TableCell>
+                    <TableCell className="text-right">
+                      <Price value={Number(item.selling_price)} />
+                    </TableCell>
                     <TableCell>
                       <div className="flex justify-end">
                         <ItemDialog kind={kind} item={item} categories={categoryOptions} />

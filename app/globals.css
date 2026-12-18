@@ -361,3 +361,7 @@ select:focus-visible {
     backdrop-filter: none !important;
   }
 }
+
+nextjs-portal {
+  display: none !important;
+}

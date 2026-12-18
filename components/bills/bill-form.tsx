@@ -6,6 +6,7 @@ import { Trash2 } from "lucide-react"
 
 import { createBill } from "@/actions/bills"
 import { Field, NativeSelect } from "@/components/clinic/fields"
+import { Price } from "@/components/clinic/price"
 import { useActionFeedback } from "@/components/clinic/use-action-feedback"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -208,11 +209,13 @@ export function BillForm({ catalog, patients }: { catalog: CatalogItem[]; patien
                         <p className="font-medium">{line.name}</p>
                         <p className="text-xs text-muted-foreground">
                           {kindLabel(line.kind)}
-                          {line.detail ? ` · ${line.detail}` : ""} · {money(line.unitPrice)}
+                          {line.detail ? ` · ${line.detail}` : ""} · <Price value={line.unitPrice} />
                         </p>
                       </td>
                       <td className="py-2">{line.quantity}</td>
-                      <td className="py-2 text-right">{money(line.unitPrice * line.quantity)}</td>
+                      <td className="py-2 text-right">
+                        <Price value={line.unitPrice * line.quantity} />
+                      </td>
                       <td className="py-2 text-right">
                         <Button
                           type="button"
@@ -275,19 +278,19 @@ export function BillForm({ catalog, patients }: { catalog: CatalogItem[]; patien
           <div className="rounded-xl bg-background/60 p-3 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Subtotal</span>
-              <span>{money(subtotal)}</span>
+              <Price value={subtotal} />
             </div>
             <div className="mt-1 flex justify-between">
               <span className="text-muted-foreground">Discount</span>
-              <span>{money(discountValue)}</span>
+              <Price value={discountValue} />
             </div>
             <div className="mt-1 flex justify-between">
               <span className="text-muted-foreground">Tax</span>
-              <span>{money(taxValue)}</span>
+              <Price value={taxValue} />
             </div>
             <div className="mt-2 flex justify-between border-t pt-2 text-base font-semibold">
               <span>Total</span>
-              <span>{money(grandTotal)}</span>
+              <Price value={grandTotal} />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
               The server recalculates these figures from current prices and deducts stock when the bill is saved.

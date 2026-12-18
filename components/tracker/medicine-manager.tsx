@@ -4,6 +4,7 @@ import { useActionState, useState } from "react"
 
 import { deleteMedicine, saveMedicine } from "@/actions/tracker"
 import { Field, PageHeader } from "@/components/clinic/fields"
+import { Price } from "@/components/clinic/price"
 import { useActionFeedback } from "@/components/clinic/use-action-feedback"
 import { Button } from "@/components/ui/button"
 import {
@@ -38,7 +39,7 @@ export function MedicineManager({ medicines, isAdmin }: { medicines: Medicine[];
 
   return (
     <div>
-      <PageHeader title="Medicines" description="Prices, stock, and expiry for every medicine.">
+      <PageHeader title="Add medicine" description="Prices, stock, and expiry for every medicine.">
         <Button type="button" className="h-10 px-4" onClick={() => begin(null)}>
           Add medicine
         </Button>

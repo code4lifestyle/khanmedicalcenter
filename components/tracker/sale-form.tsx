@@ -5,6 +5,7 @@ import { useActionState, useEffect, useState } from "react"
 
 import { recordSale } from "@/actions/tracker"
 import { Field, NativeSelect, PageHeader } from "@/components/clinic/fields"
+import { Price } from "@/components/clinic/price"
 import { useActionFeedback } from "@/components/clinic/use-action-feedback"
 import { Button } from "@/components/ui/button"
 import {
@@ -44,7 +45,7 @@ export function SaleForm({
 
   return (
     <div>
-      <PageHeader title="Record a sale" description="Recent sales stay on this page. The sell form opens when you are ready to print a receipt.">
+      <PageHeader title="Sell medicine" description="Recent sales stay on this page. The sell form opens when you are ready to print a receipt.">
         <Button type="button" className="h-10 px-4" onClick={begin}>
           Sell medicine
         </Button>
@@ -57,12 +58,16 @@ export function SaleForm({
             <p className="text-sm text-muted-foreground">No sales yet.</p>
           ) : (
             recent.map((sale) => (
-              <Link key={sale.id} href={`/sales/${sale.billId}`} className="block rounded-2xl bg-secondary px-4 py-3">
-                <p>{sale.name}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {sale.quantity} sold · {money(sale.profit)} · {formatWhen(sale.soldAt)}
+              <div key={sale.id} className="rounded-2xl bg-secondary px-4 py-3">
+                <Link href={`/sales/${sale.billId}`} className="block">
+                  {sale.name}
+                </Link>
+                <p className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+                  <span>{sale.quantity} sold ·</span>
+                  <Price value={sale.profit} />
+                  <span>· {formatWhen(sale.soldAt)}</span>
                 </p>
-              </Link>
+              </div>
             ))
           )}
         </div>
@@ -140,7 +145,12 @@ function SaleFields({ medicines }: { medicines: Medicine[] }) {
       <div className="rounded-xl bg-secondary px-4 py-3">
         {total !== null && charged !== undefined ? (
           <p className="text-sm">
-            {qty} × {money(charged)} · Total {money(total)}
+            <span className="inline-flex flex-wrap items-center gap-x-1">
+              <span>{qty} ×</span>
+              <Price value={charged} />
+              <span>· Total</span>
+              <Price value={total} />
+            </span>
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">Choose a medicine to see its sell price.</p>

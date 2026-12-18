@@ -41,6 +41,15 @@ function civilFromDays(dayNumber: number) {
   return { year, month, day }
 }
 
+export function shiftCalendarMonth(day: string, months: number) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(day)
+  if (!match) return day
+  const absolute = Number(match[1]) * 12 + (Number(match[2]) - 1) + months
+  const year = Math.floor(absolute / 12)
+  const month = absolute - year * 12 + 1
+  return `${year}-${String(month).padStart(2, "0")}-01`
+}
+
 export function shiftCalendarDay(day: string, days: number) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(day)
   if (!match) return day

@@ -1,6 +1,6 @@
 "use client"
 
-import { LayoutDashboard, LogOut, Menu, Pill, Receipt } from "lucide-react"
+import { LayoutDashboard, LogOut, Menu, Pill, PillBottle } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -9,10 +9,12 @@ import { toast } from "sonner"
 import { signOut } from "@/actions/auth"
 import { BrandMark, brandName } from "@/components/brand/logo"
 import { LowStockNotice } from "@/components/clinic/low-stock-notice"
+import { StockValueNotice } from "@/components/clinic/stock-value-notice"
+import { StockRing } from "@/components/tracker/stock-ring"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import type { LowStockItem } from "@/lib/tracker"
+import type { LowStockItem, StockPrices } from "@/lib/tracker"
 import type { CurrentUser } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -20,8 +22,8 @@ const welcomedKey = "km-welcomed"
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/medicines", label: "Medicines", icon: Pill },
-  { href: "/sales", label: "Record a sale", icon: Receipt },
+  { href: "/medicines", label: "Add medicine", icon: Pill },
+  { href: "/sales", label: "Sell medicine", icon: PillBottle },
 ]
 
 function SideNav({ onNavigate }: { onNavigate?: () => void }) {
@@ -63,10 +65,12 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
 export function AppShell({
   user,
   lowStock,
+  prices,
   children,
 }: {
   user: CurrentUser
   lowStock: LowStockItem[]
+  prices: StockPrices
   children: React.ReactNode
 }) {
   const [open, setOpen] = useState(false)
@@ -117,6 +121,10 @@ export function AppShell({
           </div>
         </header>
         <LowStockNotice items={lowStock} />
+        <StockValueNotice value={prices.cost} />
+        <div className="no-print border-b border-border/70 px-4 py-3 lg:hidden">
+          <StockRing cost={prices.cost} sell={prices.sell} axes={prices.axes} />
+        </div>
         <main className="px-4 py-5 md:px-8 md:py-7">{children}</main>
       </div>
     </div>

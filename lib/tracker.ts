@@ -4,7 +4,7 @@ import { io } from "next/cache"
 
 import { requireUser } from "@/lib/auth"
 import { shiftDay, type ClinicClock } from "@/lib/clock"
-import { asNumber, karachiParts, roundMoney } from "@/lib/format"
+import { asNumber, karachiParts, roundMoney, shiftCalendarMonth } from "@/lib/format"
 
 export type Medicine = {
   id: string
@@ -19,6 +19,15 @@ export type Medicine = {
 export type DayPoint = {
   day: string
   profit: number
+}
+
+export type SaleCandle = {
+  day: string
+  open: number
+  high: number
+  low: number
+  close: number
+  total: number
 }
 
 export type SaleLine = {
@@ -44,12 +53,26 @@ export type SaleReceipt = {
   }>
 }
 
+export type StockAxis = {
+  name: string
+  cost: number
+  sell: number
+}
+
+export type StockPrices = {
+  cost: number
+  sell: number
+  axes: StockAxis[]
+}
+
 export type TrackerSnapshot = {
   medicines: Medicine[]
   stockValue: number
+  stockSellValue: number
   todayProfit: number
   lowStock: Medicine[]
   points: DayPoint[]
+  candles: SaleCandle[]
   recentSales: SaleLine[]
 }
 
@@ -136,12 +159,33 @@ export async function listMedicines() {
   return ((data ?? []) as MedicineRow[]).map(mapMedicine)
 }
 
-export async function getTracker(clock: ClinicClock, days: 7 | 30): Promise<TrackerSnapshot> {
+export function stockPrices(medicines: Medicine[]): StockPrices {
+  return {
+    cost: roundMoney(medicines.reduce((sum, medicine) => sum + medicine.quantity * medicine.purchasePrice, 0)),
+    sell: roundMoney(medicines.reduce((sum, medicine) => sum + medicine.quantity * medicine.sellingPrice, 0)),
+    axes: medicines
+      .map((medicine) => ({
+        name: medicine.name,
+        cost: roundMoney(medicine.quantity * medicine.purchasePrice),
+        sell: roundMoney(medicine.quantity * medicine.sellingPrice),
+      }))
+      .sort((a, b) => b.sell - a.sell || b.cost - a.cost)
+      .slice(0, 6),
+  }
+}
+
+export async function getStockPrices() {
+  return stockPrices(await listMedicines())
+}
+
+export async function getTracker(clock: ClinicClock, days: number): Promise<TrackerSnapshot> {
   await io()
   const medicines = await listMedicines()
   const cost = new Map(medicines.map((medicine) => [medicine.id, medicine.purchasePrice]))
-  const stockValue = roundMoney(medicines.reduce((sum, medicine) => sum + medicine.quantity * medicine.purchasePrice, 0))
-  const from = `${shiftDay(clock.today, -(days - 1))}T00:00:00+05:00`
+  const prices = stockPrices(medicines)
+  const yearly = days >= 365
+  const fromDay = yearly ? shiftCalendarMonth(clock.today, -11) : shiftDay(clock.today, -(days - 1))
+  const from = `${fromDay}T00:00:00+05:00`
 
   const { supabase } = await requireUser()
   const { data, error } = await supabase
@@ -164,7 +208,14 @@ export async function getTracker(clock: ClinicClock, days: 7 | 30): Promise<Trac
   }
 
   const byDay = new Map<string, number>()
+  const ticksByDay = new Map<string, Array<{ at: string; amount: number }>>()
   const recentSales: SaleLine[] = []
+
+  function addSale(day: string, at: string, amount: number) {
+    const ticks = ticksByDay.get(day) ?? []
+    ticks.push({ at, amount })
+    ticksByDay.set(day, ticks)
+  }
 
   for (const group of byBill.values()) {
     const snapshot = notedProfit(group.notes)
@@ -182,6 +233,7 @@ export async function getTracker(clock: ClinicClock, days: 7 | 30): Promise<Trac
         profit: roundMoney(snapshot),
         soldAt: group.at,
       })
+      addSale(day, group.at, roundMoney(asNumber(line.unit_price) * line.quantity))
     } else {
       for (const line of group.lines) {
         const known = cost.get(line.item_id)
@@ -195,6 +247,7 @@ export async function getTracker(clock: ClinicClock, days: 7 | 30): Promise<Trac
           profit: roundMoney(profit),
           soldAt: group.at,
         })
+        addSale(day, group.at, roundMoney(asNumber(line.unit_price) * line.quantity))
       }
     }
 
@@ -202,19 +255,45 @@ export async function getTracker(clock: ClinicClock, days: 7 | 30): Promise<Trac
   }
 
   const points: DayPoint[] = []
-  for (let offset = days - 1; offset >= 0; offset -= 1) {
+  const pointDays = yearly ? 365 : days
+  for (let offset = pointDays - 1; offset >= 0; offset -= 1) {
     const day = shiftDay(clock.today, -offset)
     points.push({ day, profit: roundMoney(byDay.get(day) ?? 0) })
   }
+
+  const candleTotal = (day: string) => {
+    if (day < clock.today) return 0
+    const amounts = (ticksByDay.get(day) ?? []).map((tick) => tick.amount)
+    return roundMoney(amounts.reduce((sum, amount) => sum + amount, 0))
+  }
+
+  const candles: SaleCandle[] = yearly
+    ? Array.from({ length: 12 }, (_, index) => {
+        const day = shiftCalendarMonth(clock.today, index)
+        const month = day.slice(0, 7)
+        const total = roundMoney(
+          [...ticksByDay.keys()]
+            .filter((tickDay) => tickDay >= clock.today && tickDay.startsWith(month))
+            .reduce((sum, tickDay) => sum + candleTotal(tickDay), 0),
+        )
+        return { day, open: total, high: total, low: total, close: total, total }
+      })
+    : Array.from({ length: days }, (_, index) => {
+        const day = shiftDay(clock.today, index)
+        const total = candleTotal(day)
+        return { day, open: total, high: total, low: total, close: total, total }
+      })
 
   recentSales.sort((a, b) => (a.soldAt < b.soldAt ? 1 : -1))
 
   return {
     medicines,
-    stockValue,
+    stockValue: prices.cost,
+    stockSellValue: prices.sell,
     todayProfit: roundMoney(byDay.get(clock.today) ?? 0),
     lowStock: medicines.filter((medicine) => medicine.isLow),
     points,
+    candles,
     recentSales: recentSales.slice(0, 12),
   }
 }

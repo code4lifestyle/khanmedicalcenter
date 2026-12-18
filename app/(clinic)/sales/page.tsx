@@ -5,7 +5,7 @@ import { clinicClock } from "@/lib/clock"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getTracker } from "@/lib/tracker"
 
-export const metadata = { title: "Record a sale" }
+export const metadata = { title: "Sell medicine" }
 
 export default async function SalesPage({
   searchParams,

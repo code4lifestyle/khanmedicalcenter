@@ -2,9 +2,10 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { brandName } from "@/components/brand/logo"
+import { Price } from "@/components/clinic/price"
 import { buttonVariants } from "@/components/ui/button"
 import { AutoPrint } from "@/components/tracker/auto-print"
-import { formatWhen, money } from "@/lib/format"
+import { formatWhen } from "@/lib/format"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
 import { getSale } from "@/lib/tracker"
 import { cn } from "@/lib/utils"
@@ -43,17 +44,17 @@ export default async function SaleReceiptPage({
           <div key={line.id} className="mb-2 text-sm">
             <p>{line.name}</p>
             <p className="flex justify-between gap-3">
-              <span>
-                {line.quantity} × {money(line.unitPrice)}
+              <span className="inline-flex items-center gap-1">
+                {line.quantity} × <Price value={line.unitPrice} />
               </span>
-              <span>{money(line.lineTotal)}</span>
+              <Price value={line.lineTotal} />
             </p>
           </div>
         ))}
         <div className="my-3 border-t border-black" />
         <p className="flex justify-between text-sm">
           <span>Total</span>
-          <span>{money(sale.total)}</span>
+          <Price value={sale.total} />
         </p>
         <p className="mt-4 text-center text-xs">Thank you</p>
       </article>
