@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Khan Medical
 
-## Getting Started
+Pharmacy desk for medicines, treatment materials, patients, and invoices. Built with Next.js, Tailwind CSS, shadcn/ui, and Supabase.
 
-First, run the development server:
+## Setup
+
+1. Create a Supabase project.
+2. In the SQL editor, run [`supabase/schema.sql`](supabase/schema.sql), then [`supabase/seed.sql`](supabase/seed.sql).
+3. Copy `.env.example` to `.env.local` and set:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. For local testing, turn off email confirmation in Supabase Auth, or confirm the message before signing in.
+5. Start the app:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The first account that signs up becomes the admin. Later accounts are staff. Admins can delete records. Staff can add and edit inventory, patients, and bills.
 
-## Learn More
+Promote another admin in the SQL editor:
 
-To learn more about Next.js, take a look at the following resources:
+```sql
+update public.profiles set role = 'admin' where id = '<user-uuid>';
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## What it does
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Dashboard with medicine count, low stock, today's sales, patients, recent bills, and alerts
+- Medicine and treatment-material inventory, with search, filters, pagination, and stock adjustments
+- Patients and their purchase history
+- Bills that calculate totals and deduct stock in one database transaction
+- Paid / unpaid status, printable invoices, and CSV exports for sales and stock
+- Light and dark mode
 
-## Deploy on Vercel
+Dates on the dashboard and reports use Asia/Karachi.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Import the project into Vercel and set the same two environment variables. Run the SQL files in Supabase before the first sign-in.
