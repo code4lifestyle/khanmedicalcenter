@@ -43,3 +43,4 @@ Dates on the dashboard and reports use Asia/Karachi.
 ## Deploy
 
 Import the project into Vercel and set the same two environment variables. Run the SQL files in Supabase before the first sign-in.
+# khanmedicalcenter
