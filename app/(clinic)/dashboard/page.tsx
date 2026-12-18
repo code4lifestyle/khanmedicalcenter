@@ -4,6 +4,7 @@ import Link from "next/link"
 import { PageHeader } from "@/components/clinic/fields"
 import { buttonVariants } from "@/components/ui/button"
 import { ProfitChart } from "@/components/tracker/profit-chart"
+import { getCurrentUser } from "@/lib/auth"
 import { clinicClock } from "@/lib/clock"
 import { formatDay, money } from "@/lib/format"
 import { isSupabaseConfigured } from "@/lib/supabase/config"
@@ -23,7 +24,8 @@ export default async function DashboardPage({
   const raw = Array.isArray(params.range) ? params.range[0] : params.range
   const days = raw === "30" ? 30 : 7
   const clock = await clinicClock()
-  const tracker = await getTracker(clock, days)
+  const [user, tracker] = await Promise.all([getCurrentUser(), getTracker(clock, days)])
+  const greeting = user.name.trim() || "there"
 
   const cards = [
     { label: "Total stock value", value: money(tracker.stockValue), hint: "Purchase price times quantity on hand" },
@@ -33,11 +35,20 @@ export default async function DashboardPage({
 
   return (
     <div>
-      <PageHeader title="Dashboard" description="Stock value, today's result, and profit or loss for the last 7 or 30 days.">
+      <PageHeader title={`Welcome back, ${greeting}`} description="Stock value, today's result, and profit or loss for the last 7 or 30 days.">
         <Link href="/sales?sell=1" className={cn(buttonVariants(), "h-10 px-4")}>
           Record a sale
         </Link>
       </PageHeader>
+
+      <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-card px-5 py-4 shadow-[var(--shadow-neo)]">
+        <div>
+          <p className="text-sm text-muted-foreground">Signed in</p>
+          <p className="mt-1 text-lg">{greeting}</p>
+          {user.email && user.email !== greeting ? <p className="text-sm text-muted-foreground">{user.email}</p> : null}
+        </div>
+        <p className="rounded-full bg-secondary px-3 py-1 text-sm capitalize">{user.role}</p>
+      </section>
 
       <div className="grid gap-4 md:grid-cols-3">
         {cards.map((card) => (

@@ -177,6 +177,12 @@ select {
   min-height: 2.75rem;
 }
 
+.login-fields input {
+  height: 3.25rem;
+  min-height: 3.25rem;
+  font-size: 1rem;
+}
+
 input:focus,
 input:focus-visible,
 textarea:focus,
@@ -194,6 +200,122 @@ select:focus-visible {
     background: var(--card);
     border: 1px solid var(--border);
     box-shadow: var(--shadow-neo);
+  }
+}
+
+.pharmacy-scene svg {
+  overflow: visible;
+}
+
+.pharmacy-ring {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1;
+  stroke-dasharray: 6 8;
+  transform-origin: 180px 108px;
+  animation: pharmacy-spin 28s linear infinite;
+}
+
+.pharmacy-ring-inner {
+  stroke-dasharray: 2 7;
+  animation-duration: 18s;
+  animation-direction: reverse;
+  opacity: 0.55;
+}
+
+.pharmacy-pill {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.6;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pharmacy-pill-a {
+  animation: pharmacy-float 5.5s ease-in-out infinite;
+}
+
+.pharmacy-pill-b {
+  animation: pharmacy-float 6.4s ease-in-out infinite reverse;
+}
+
+.pharmacy-pill-c {
+  animation: pharmacy-float 4.8s ease-in-out infinite;
+}
+
+.pharmacy-mortar path,
+.pharmacy-mortar ellipse {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 1.6;
+}
+
+.pharmacy-mortar-well {
+  fill: color-mix(in srgb, var(--primary) 18%, transparent);
+  stroke: var(--primary);
+}
+
+.pharmacy-pestle {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 1.6;
+  transform-origin: 203px 124px;
+  animation: pharmacy-grind 3.6s ease-in-out infinite;
+}
+
+.pharmacy-drop {
+  fill: var(--primary);
+  transform-origin: 180px 78px;
+  animation: pharmacy-drop 3.6s ease-in infinite;
+}
+
+@keyframes pharmacy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pharmacy-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pharmacy-grind {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes pharmacy-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(28px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(34px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pharmacy-scene * {
+    animation: none;
   }
 }
 

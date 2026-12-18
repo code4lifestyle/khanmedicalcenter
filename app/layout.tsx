@@ -18,6 +18,9 @@ export const metadata: Metadata = {
     template: "%s · Khan Medical Center",
   },
   description: "Pharmacy inventory and billing for Khan Medical Center.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

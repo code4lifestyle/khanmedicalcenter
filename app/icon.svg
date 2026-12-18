@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#0071e3" />
+  <path fill="#ffffff" d="M14.6 3.1h2.8v2.1h2.1v2.8h-2.1v2.1h-2.8V8H12.5V5.2h2.1z" />
+  <text
+    x="16"
+    y="26"
+    text-anchor="middle"
+    fill="#ffffff"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="11"
+    font-weight="700"
+    letter-spacing="-0.4"
+  >
+    KMC
+  </text>
+</svg>

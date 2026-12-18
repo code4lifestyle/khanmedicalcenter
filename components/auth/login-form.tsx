@@ -14,7 +14,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
   const [password, setPassword] = useState("")
 
   return (
-    <form action={signInAction} className="grid gap-4">
+    <form action={signInAction} className="login-fields grid gap-5">
       <input type="hidden" name="next" value={nextPath} />
       <Field label="Email" htmlFor="sign-in-email" error={signInState.fieldErrors?.email}>
         <Input
@@ -44,7 +44,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
       {signInState.status === "error" && signInState.message ? (
         <p className="text-sm text-destructive">{signInState.message}</p>
       ) : null}
-      <Button type="submit" className="h-10" disabled={signingIn}>
+      <Button type="submit" className="mt-2 h-13" disabled={signingIn}>
         {signingIn ? "Signing in..." : "Sign in"}
       </Button>
     </form>

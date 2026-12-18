@@ -3,7 +3,8 @@
 import { LayoutDashboard, LogOut, Menu, Pill, Receipt } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { toast } from "sonner"
 
 import { signOut } from "@/actions/auth"
 import { BrandMark, brandName } from "@/components/brand/logo"
@@ -14,6 +15,8 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import type { LowStockItem } from "@/lib/tracker"
 import type { CurrentUser } from "@/lib/types"
 import { cn } from "@/lib/utils"
+
+const welcomedKey = "km-welcomed"
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -67,6 +70,13 @@ export function AppShell({
   children: React.ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  const greeting = user.name.trim() || "there"
+
+  useEffect(() => {
+    if (sessionStorage.getItem(welcomedKey) === user.id) return
+    sessionStorage.setItem(welcomedKey, user.id)
+    toast.success(`Welcome back, ${greeting}`)
+  }, [user.id, greeting])
 
   return (
     <div className="clinic-shell min-h-svh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -95,7 +105,10 @@ export function AppShell({
               <p className="mt-1 text-xs capitalize text-muted-foreground">{user.role}</p>
             </div>
             <ThemeToggle />
-            <form action={signOut}>
+            <form
+              action={signOut}
+              onSubmit={() => sessionStorage.removeItem(welcomedKey)}
+            >
               <Button type="submit" variant="outline">
                 <LogOut />
                 <span className="hidden sm:inline">Sign out</span>
